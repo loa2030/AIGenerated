@@ -1,0 +1,671 @@
+async function generateImage() {
+
+    const prompt = document
+        .getElementById('promptInput')
+        .value
+        .trim();
+
+    if (!prompt) {
+        alert('Vui lòng nhập prompt!');
+        return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    const placeholder = document.getElementById('placeholder');
+    const loading = document.getElementById('loading');
+    const resultArea = document.getElementById('resultArea');
+    const generatedImage = document.getElementById('generatedImage');
+    const imageActions = document.getElementById('imageActions');
+
+    // sliders
+    const steps = parseInt(
+        document.getElementById('stepsSlider').value
+    );
+
+    const cfg = parseFloat(
+        document.getElementById('cfgSlider').value
+    );
+
+    // loading UI
+    btn.disabled = true;
+
+    btn.innerHTML = `
+        <div class="spinner"
+        style="width:20px;height:20px;border-width:2px;">
+        </div>
+        Đang tạo...
+    `;
+
+    placeholder.style.display = 'none';
+
+    loading.classList.add('show');
+
+    imageActions.classList.remove('show');
+
+    try {
+
+        // =========================
+        // CALL FASTAPI
+        // =========================
+
+        const response = await fetch('/generate', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                prompt: prompt,
+                steps: steps,
+                cfg: cfg
+            })
+        });
+
+        const data = await response.json();
+
+        console.log(data);
+
+        // =========================
+        // ERROR
+        // =========================
+
+        if (data.status !== 'success') {
+
+            throw new Error(
+                data.message || 'Generate failed'
+            );
+        }
+
+        // =========================
+        // SHOW IMAGE
+        // =========================
+
+        loading.classList.remove('show');
+
+        generatedImage.src =
+            data.image_url + '&t=' + Date.now();
+
+        generatedImage.style.display = 'block';
+
+        resultArea.classList.add('has-image');
+
+        imageActions.classList.add('show');
+
+        // add history
+        addToHistory(
+            generatedImage.src,
+            prompt,
+            'image'
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        loading.classList.remove('show');
+
+        placeholder.style.display = 'flex';
+
+        alert('Lỗi: ' + error.message);
+
+    } finally {
+
+        btn.disabled = false;
+
+        btn.innerHTML = `
+            <svg class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2">
+
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+
+            </svg>
+
+            Generate
+        `;
+    }
+}
+
+
+
+// Generate image (demo)
+        function generateImage() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) {
+                alert('Vui lòng nhập prompt!');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const placeholder = document.getElementById('placeholder');
+            const loading = document.getElementById('loading');
+            const resultArea = document.getElementById('resultArea');
+            const generatedImage = document.getElementById('generatedImage');
+            const imageActions = document.getElementById('imageActions');
+
+            // Show loading
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;"></div> Đang tạo...';
+            placeholder.style.display = 'none';
+            loading.classList.add('show');
+            imageActions.classList.remove('show');
+
+            // Simulate API call (demo with placeholder image)
+            setTimeout(() => {
+                loading.classList.remove('show');
+                
+                // Demo: Show a placeholder image (in real app, this would be the generated image)
+                const imageUrl = 'https://picsum.photos/512/512?random=' + Date.now();
+                generatedImage.src = imageUrl;
+                generatedImage.style.display = 'block';
+                resultArea.classList.add('has-image');
+                imageActions.classList.add('show');
+
+                // Add to history
+                addToHistory(imageUrl, prompt, 'image');
+
+                btn.disabled = false;
+                btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Generate';
+            }, 2000);
+        }
+
+
+
+
+  <script>
+        // History data storage
+        let historyItems = [];
+        let currentFilter = 'all';
+
+        // Add item to history
+        function addToHistory(imageUrl, prompt, type = 'image') {
+            const item = {
+                id: Date.now(),
+                imageUrl: imageUrl,
+                prompt: prompt,
+                type: type,
+                date: new Date().toLocaleDateString('vi-VN'),
+                timestamp: Date.now()
+            };
+            historyItems.unshift(item);
+            updateHistoryUI();
+        }
+
+        // Update history UI
+        function updateHistoryUI() {
+            const grid = document.getElementById('historyGrid');
+            const emptyState = document.getElementById('emptyHistory');
+            const countEl = document.getElementById('historyCount');
+            const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+
+            // Filter items
+            let filteredItems = historyItems.filter(item => {
+                const matchesFilter = currentFilter === 'all' || item.type === currentFilter;
+                const matchesSearch = item.prompt.toLowerCase().includes(searchTerm);
+                return matchesFilter && matchesSearch;
+            });
+
+            // Update count
+            countEl.textContent = `${historyItems.length} tác phẩm đã tạo`;
+
+            if (filteredItems.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'flex';
+            } else {
+                grid.style.display = 'grid';
+                emptyState.style.display = 'none';
+
+                grid.innerHTML = filteredItems.map(item => `
+                    <div class="history-item" onclick="viewHistoryItem(${item.id})">
+                        <img src="${item.imageUrl}" alt="${item.prompt}">
+                        <div class="history-overlay">
+                            <span class="history-type">${item.type === 'image' ? 'Ảnh' : item.type === 'video' ? 'Video' : 'Img2Img'}</span>
+                            <span class="history-date">${getRelativeDate(item.timestamp)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Get relative date
+        function getRelativeDate(timestamp) {
+            const now = Date.now();
+            const diff = now - timestamp;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Hôm nay';
+            if (days === 1) return 'Hôm qua';
+            return `${days} ngày trước`;
+        }
+
+        // Set history filter
+        function setHistoryFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            updateHistoryUI();
+        }
+
+        // Filter history by search
+        function filterHistory() {
+            updateHistoryUI();
+        }
+
+        // View history item (placeholder)
+        function viewHistoryItem(id) {
+            const item = historyItems.find(i => i.id === id);
+            if (item) {
+                alert(`Prompt: ${item.prompt}`);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tabId) {
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        // Preview image for Img2Img
+        function previewImg2Img(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('img2imgPreview');
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px;">`;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Toggle Img2Img dropdown
+function toggleImg2ImgDropdown(event) {
+    event.stopPropagation();
+
+    document
+        .getElementById('img2imgDropdown')
+        .classList.toggle('show');
+}
+
+// Select Img2Img model
+function selectImg2ImgModel(name, desc, event) {
+    event.stopPropagation();
+
+    document.getElementById('img2imgSelectedModel').textContent = name;
+    document.getElementById('img2imgSelectedDesc').textContent = desc;
+
+    document
+        .getElementById('img2imgDropdown')
+        .classList.remove('show');
+}
+
+        // Toggle model dropdown
+        function toggleDropdown(event) {
+            console.log('[v0] toggleDropdown called');
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('modelDropdown');
+            console.log('[v0] dropdown element:', dropdown);
+            dropdown.classList.toggle('show');
+            console.log('[v0] dropdown classes:', dropdown.className);
+        }
+
+        // Select model
+        function selectModel(name, desc, event) {
+            console.log('[v0] selectModel called:', name, desc);
+            if (event) event.stopPropagation();
+            document.getElementById('selectedModel').textContent = name;
+            document.getElementById('selectedModelDesc').textContent = desc;
+            document.getElementById('modelDropdown').classList.remove('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            // dropdown create image
+        const modelWrapper = document.querySelector('.model-wrapper');
+
+        if (modelWrapper && !modelWrapper.contains(e.target)) {
+            document.getElementById('modelDropdown').classList.remove('show');
+        }
+            // dropdown img2img
+        const img2imgWrapper = document.querySelector('#tab-img2img .model-wrapper');
+
+        if (img2imgWrapper && !img2imgWrapper.contains(e.target)) {
+            document.getElementById('img2imgDropdown').classList.remove('show');
+        }
+        });
+
+        // Toggle advanced settings
+        function toggleAdvanced() {
+            const content = document.getElementById('advancedContent');
+            const arrow = document.getElementById('advancedArrow');
+            content.classList.toggle('show');
+            arrow.style.transform = content.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0)';
+        }
+
+        // Update slider values
+        function updateSliderValue(type) {
+            if (type === 'steps') {
+                document.getElementById('stepsValue').textContent = document.getElementById('stepsSlider').value;
+            } else if (type === 'cfg') {
+                document.getElementById('cfgValue').textContent = document.getElementById('cfgSlider').value;
+            }
+        }
+
+        // Select size
+        function selectSize(element, size) {
+            document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Use prompt suggestion
+        function usePrompt(prompt) {
+            document.getElementById('promptInput').value = prompt;
+        }
+
+        // =========================
+        // GENERATE IMAGE
+        // =========================
+
+        async function generateImage() {
+
+        // =========================
+        // GET VALUES
+        // =========================
+
+        const prompt = document
+            .getElementById('promptInput')
+            .value
+            .trim();
+
+        if (!prompt) {
+
+            alert('Vui lòng nhập prompt!');
+            return;
+        }
+
+        const negativePrompt = document
+            .getElementById('negativePrompt')
+            .value
+            .trim();
+
+        const steps = parseInt(
+            document.getElementById('stepsSlider').value
+        );
+
+        const cfg = parseFloat(
+            document.getElementById('cfgSlider').value
+        );
+
+        // =========================
+        // GET SIZE
+        // =========================
+
+        let size = selectedSize;
+       
+
+        // =========================
+        // UI ELEMENTS
+        // =========================
+
+        const btn = document.getElementById('generateBtn');
+
+        const placeholder =
+            document.getElementById('placeholder');
+
+        const loading =
+            document.getElementById('loading');
+
+        const resultArea =
+            document.getElementById('resultArea');
+
+        const generatedImage =
+            document.getElementById('generatedImage');
+
+        const imageActions =
+            document.getElementById('imageActions');
+
+        // =========================
+        // LOADING UI
+        // =========================
+
+        btn.disabled = true;
+
+        btn.innerHTML = `
+            <div class="spinner"
+            style="width:20px;height:20px;border-width:2px;">
+            </div>
+            Đang tạo...
+        `;
+
+        placeholder.style.display = 'none';
+
+        loading.classList.add('show');
+
+        imageActions.classList.remove('show');
+
+        generatedImage.style.display = 'none';
+
+        // =========================
+        // CALL API
+        // =========================
+
+        try {
+
+            console.log("Sending request...");
+
+            const response = await fetch('/generate', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+
+                    prompt: prompt,
+
+                    negative_prompt: negativePrompt,
+
+                    steps: steps,
+
+                    cfg: cfg,
+
+                    size: size
+                })
+            });
+
+            // =========================
+            // CHECK RESPONSE
+            // =========================
+
+            if (!response.ok) {
+
+                throw new Error(
+                    `HTTP ERROR: ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+
+            console.log("API RESPONSE:", data);
+
+            // =========================
+            // API ERROR
+            // =========================
+
+            if (data.status !== 'success') {
+
+                throw new Error(
+                    data.message || 'Generate failed'
+                );
+            }
+
+            // =========================
+            // SHOW IMAGE
+            // =========================
+
+            loading.classList.remove('show');
+
+            generatedImage.src =
+                data.image_url + '&t=' + Date.now();
+
+            generatedImage.style.display = 'block';
+
+            resultArea.classList.add('has-image');
+
+            imageActions.classList.add('show');
+
+            // =========================
+            // SAVE HISTORY
+            // =========================
+
+            addToHistory(
+                generatedImage.src,
+                prompt,
+                'image'
+            );
+
+        } catch (error) {
+
+            console.error("GENERATE ERROR:", error);
+
+            loading.classList.remove('show');
+
+            placeholder.style.display = 'flex';
+
+            alert('Lỗi: ' + error.message);
+
+        } finally {
+
+            // =========================
+            // RESET BUTTON
+            // =========================
+
+            btn.disabled = false;
+
+            btn.innerHTML = `
+                <svg class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                    <polygon
+                    points="12 2 15.09 8.26 22 9.27
+                    17 14.14 18.18 21.02
+                    12 17.77 5.82 21.02
+                    7 14.14 2 9.27
+                    8.91 8.26 12 2"/>
+
+                </svg>
+
+                Generate
+            `;
+        }
+        }
+
+        // =========================
+        // SELECT SIZE
+        // =========================
+
+        let selectedSize = "512x512";
+
+        function selectSize(element, size) {
+
+            // remove active
+            document.querySelectorAll('.size-option')
+                .forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+            // add active
+            element.classList.add('active');
+
+            // save size
+            selectedSize = size;
+
+            console.log("SIZE:", selectedSize);
+        }
+
+        // Download image
+        function downloadImage() {
+            const img = document.getElementById('generatedImage');
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = 'ai-generated-image.png';
+            link.click();
+        }
+
+        // Regenerate
+        function regenerate() {
+            generateImage();
+        }
+
+        // Update Img2Img strength slider
+        function updateImg2ImgStrength() {
+            const slider = document.getElementById('img2imgStrengthSlider');
+            const value = (slider.value / 100).toFixed(1);
+            document.getElementById('img2imgStrengthValue').textContent = value;
+        }
+
+        // Update Img2Img advanced sliders (Steps, CFG)
+        function updateImg2ImgSlider(type) {
+            if (type === 'steps') {
+                const slider = document.getElementById('img2imgStepsSlider');
+                document.getElementById('img2imgStepsValue').textContent = slider.value;
+            } else if (type === 'cfg') {
+                const slider = document.getElementById('img2imgCfgSlider');
+                document.getElementById('img2imgCfgValue').textContent = slider.value;
+            }
+        }
+
+        // Generate Img2Img
+        function generateImg2Img() {
+            const fileInput = document.getElementById('img2imgUpload');
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('Vui lòng tải ảnh lên!');
+                return;
+            }
+
+            const resultArea = document.getElementById('img2imgResultArea');
+            const placeholder = document.getElementById('img2imgPlaceholder');
+            const generatedImage = document.getElementById('img2imgGeneratedImage');
+
+            // Show loading
+            placeholder.innerHTML = '<div class="spinner"></div><p>Đang chuyển đổi...</p>';
+
+            // Simulate API call
+            setTimeout(() => {
+                const imageUrl = 'https://picsum.photos/512/512?random=' + Date.now();
+                generatedImage.src = imageUrl;
+                generatedImage.style.display = 'block';
+                placeholder.style.display = 'none';
+                resultArea.classList.add('has-image');
+
+                // Add to history
+                addToHistory(imageUrl, 'Img2Img conversion', 'img2img');
+            }, 2000);
+        }
+
+        // Initialize history UI on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateHistoryUI();
+        });
+    </script>
+
+
+

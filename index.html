@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Generated - Tạo ảnh AI</title>
+    <link rel="stylesheet" href="/static/css.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="logo-text">AI <span>Generated</span></div>
+        </div>
+        <nav class="nav">
+            <button class="nav-item active" data-tab="create-image" onclick="switchTab('create-image')">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                </svg>
+                Tạo ảnh
+            </button>
+            <button class="nav-item" data-tab="create-video" onclick="switchTab('create-video')">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 7 16 12 23 17 23 7"/>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                Tạo video
+                <span class="beta">BETA</span>
+            </button>
+            <button class="nav-item" data-tab="img2img" onclick="switchTab('img2img')">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+                Img2Img
+            </button>
+            <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12,6 12,12 16,14"/>
+                </svg>
+                Lịch sử
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Tab: Create Image -->
+        <div class="tab-content active" id="tab-create-image">
+        <div class="page-header">
+            <div class="page-icon">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                </svg>
+            </div>
+            <div class="page-title">
+                <h1>Tạo ảnh AI</h1>
+                <p>Nhập prompt, chọn model và tạo ảnh bằng AI</p>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <!-- Model Select -->
+                <div>
+                    <label class="form-label">Model</label>
+                    <div class="model-wrapper">
+                        <div class="model-select" onclick="toggleDropdown(event)">
+                            <div class="model-info">
+                                <h3 id="selectedModel">Stable Diffusion XL</h3>
+                                <p id="selectedModelDesc">Chất lượng cao, tốc độ tốt</p>
+                            </div>
+                            <span class="dropdown-arrow">
+                                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="model-dropdown" id="modelDropdown">
+                            <div class="model-option" onclick="selectModel('Aziibpixelmix', 'Pixel Art', event)">
+                                <h4>Aziibpixelmix</h4>
+                                <p>Pixel Art</p>
+                            </div>
+                            <div class="model-option" onclick="selectModel('absoluteRealisticVision', 'phlong', event)">
+                                <h4>absoluteRealisticVision</h4>
+                                <p>phlong</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prompt -->
+                <div>
+                    <label class="form-label">Prompt</label>
+                    <textarea class="prompt-textarea" id="promptInput" placeholder="Nhập mô tả ảnh bạn muốn tạo..."></textarea>
+                </div>
+
+                <!-- Suggestions -->
+                <div class="suggestions">
+                    <div class="suggestions-label">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        Gợi ý prompt
+                    </div>
+                    <div class="suggestion-chips">
+                        <span class="suggestion-chip" onclick="usePrompt('a beautiful anime girl with long flowing hair, cherry blossoms, detailed')">a beautiful anime girl wit...</span>
+                        <span class="suggestion-chip" onclick="usePrompt('cyberpunk cityscape at night, neon lights, rain, futuristic')">cyberpunk cityscape at n...</span>
+                        <span class="suggestion-chip" onclick="usePrompt('a majestic dragon flying over mountains, epic fantasy, dramatic lighting')">a majestic dragon flying ...</span>
+                        <span class="suggestion-chip" onclick="usePrompt('portrait of a samurai warrior, detailed armor, Japanese art style')">portrait of a samurai war...</span>
+                        <span class="suggestion-chip" onclick="usePrompt('<lora:phlong:0.8>, portrait photo of phlong man,  realistic, wearing white shirt')">portrait photo a men...</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="advanced-settings">
+                    <div class="advanced-header" onclick="toggleAdvanced()">
+                        <div class="advanced-header-left">
+                            <svg class="icon-sm settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                            Cài đặt nâng cao
+                        </div>
+                        <svg class="icon-sm dropdown-arrow" id="advancedArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </div>
+                    <div class="advanced-content" id="advancedContent">
+                        <!-- Negative Prompt -->
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <span>Negative Prompt</span>
+                            </div>
+                            <textarea class="negative-prompt-textarea" id="negativePrompt" placeholder="Những gì bạn không muốn xuất hiện trong ảnh... (VD: blurry, low quality, watermark, text)"></textarea>
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <label for="stepsSlider">
+                                    Số bước (Steps)
+                                </label>
+                                <span class="setting-value" id="stepsValue">30</span>
+                            </div>
+                            <input type="range" class="slider" id="stepsSlider" min="10" max="100" value="30" oninput="updateSliderValue('steps')">
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <label for="cfgSlider">
+                                    CFG Scale
+                                </label>
+                                <span class="setting-value" id="cfgValue">7</span>
+                            </div>
+                            <input type="range" class="slider" id="cfgSlider" min="1" max="20" value="7" oninput="updateSliderValue('cfg')">
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <span>Kích thước</span>
+                            </div>
+                            <div class="size-options">
+                                <div class="size-option active" onclick="selectSize(this, '512x512')">512x512</div>
+                                <div class="size-option" onclick="selectSize(this, '768x768')">768x768</div>
+                                <div class="size-option" onclick="selectSize(this, '1024x1024')">1024x1024</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button class="generate-btn" id="generateBtn" onclick="generateImage()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Generate
+                </button>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section">
+                <h2>Kết quả</h2>
+                <div class="result-area" id="resultArea">
+                    <div class="placeholder" id="placeholder">
+                        <div class="result-icon">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                        </div>
+                        <div class="result-text">
+                            <h3>Kết quả sẽ hiện ở đây</h3>
+                            <p>Nhập prompt và nhấn Generate</p>
+                        </div>
+                    </div>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Đang tạo ảnh...</p>
+                    </div>
+                    <img class="generated-image" id="generatedImage" alt="Generated Image">
+                </div>
+                <div class="image-actions" id="imageActions">
+                    <button class="action-btn" onclick="downloadImage()">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Tải xuống
+                    </button>
+                    <button class="action-btn" onclick="regenerate()">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        Tạo lại
+                    </button>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Tab: Create Video -->
+        <div class="tab-content" id="tab-create-video">
+            <div class="page-header">
+                <div class="page-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+                        <polygon points="23 7 16 12 23 17 23 7"/>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                    </svg>
+                </div>
+                <div class="page-title">
+                    <h1>Tạo animation AI <span class="beta" style="font-size: 12px; vertical-align: middle;">BETA</span></h1>
+                    <p>Tạo animation từ prompt </p>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="form-section">
+                <!-- Prompt -->
+                <div>
+                    <label class="form-label">Prompt</label>
+                    <textarea class="prompt-textarea" id="videoPromptInput" placeholder="Mô tả video bạn muốn tạo..."></textarea>
+                </div>
+                    
+                   <!-- Suggestions -->
+                <div class="suggestions">
+                    <div class="suggestions-label">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        Gợi ý prompt
+                    </div>
+                    <div class="suggestion-chips">
+                        <span class="suggestion-chip" onclick="useVideoPrompt('masterpiece, best quality, anime girl, white hair, school uniform, walking slowly, wind blowing hair, cinematic lighting, detailed face, street background, smooth motion')">a beautiful anime girl wit...</span>
+                        <span class="suggestion-chip" onclick="useVideoPrompt('masterpiece, realistic woman, black dress, walking toward camera, hair moving in wind, cinematic scene, highly detailed, smooth animation, dynamic lighting')">woman with dress walking...</span>
+                        <span class="suggestion-chip" onclick="useVideoPrompt('anime warrior girl running, fast movement, dynamic pose, cape fluttering, dramatic lighting, action scene, cinematic camera movement')">anime warrior girl running...</span>
+                        <span class="suggestion-chip" onclick="useVideoPrompt('a cute anime girl dancing, moving arms, smiling, dynamic motion, smooth animation, energetic movement')">a cute anime girl dancing...</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="advanced-settings">
+                    <div class="advanced-header" onclick="toggleVideoAdvanced()">
+                        <div class="advanced-header-left">
+                            <svg class="icon-sm settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                            Cài đặt nâng cao
+                        </div>
+                        <svg class="icon-sm dropdown-arrow" id="videoAdvancedArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </div>
+                    <div class="advanced-content" id="videoAdvancedContent">
+                        <!-- Negative Prompt -->
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <span>Negative Prompt</span>
+                            </div>
+                            <textarea class="negative-prompt-textarea" id="videoNegativePrompt" placeholder="Những gì bạn không muốn xuất hiện trong video... (VD: blurry, low quality, watermark, text)"></textarea>
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <label for="videoStepsSlider">
+                                    Số bước (Steps)
+                                </label>
+                                <span class="setting-value" id="videoStepsValue">30</span>
+                            </div>
+                            <input type="range" class="slider" id="videoStepsSlider" min="10" max="100" value="30" oninput="updateVideoSliderValue('steps')">
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <label for="videoCfgSlider">
+                                    CFG Scale
+                                </label>
+                                <span class="setting-value" id="videoCfgValue">7</span>
+                            </div>
+                            <input type="range" class="slider" id="videoCfgSlider" min="1" max="20" value="7" oninput="updateVideoSliderValue('cfg')">
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <label for="videoSecondsSlider">
+                                   Số giây
+                                </label>
+                                <span class="setting-value" id="videoSecondsValue">2</span>
+                            </div>
+                            <input type="range" class="slider" id="videoSecondsSlider" min="1" max="4" value="2" oninput="updateVideoSliderValue('seconds')">
+                        </div>
+                        <div class="setting-group">
+                            <div class="setting-label">
+                                <span>Kích thước</span>
+                            </div>
+                            <div class="size-options">
+                                <div class="size-option active" onclick="selectVideoSize(this, '512x512')">512x512</div>
+                                <div class="size-option" onclick="selectVideoSize(this, '768x768')">768x768</div>
+                                <div class="size-option" onclick="selectVideoSize(this, '1024x1024')">1024x1024</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Generate Button -->
+                <button class="generate-btn" id="generateVideoBtn" onclick="generateVideo()">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Generate Video
+                </button>
+                </div>
+
+                <div class="result-section">
+                    <h2>Kết quả</h2>
+                    <div class="result-area">
+                        <div class="placeholder" id="videoPlaceholder">
+                            <div class="result-icon">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                                    <polygon points="23 7 16 12 23 17 23 7"/>
+                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                                </svg>
+                            </div>
+                            <div class="result-text">
+                                <h3>Video sẽ hiện ở đây</h3>
+                                <p>Nhập prompt và nhấn Tạo Video</p>   
+                            </div>
+                        </div>
+                        <div class="loading" id="videoLoading">
+                            <div class="spinner"></div>
+                            <p>Đang tạo video...</p>
+                        </div>
+                        <img id="generatedVideo" style="display:none;width:100%;border-radius:16px;">
+                        <div class="image-actions" id="videoActions">
+
+                            <button class="action-btn" onclick="downloadVideo()">
+                                Download
+                            </button>
+                        
+                            <button class="action-btn" onclick="regenerateVideo()">
+                                Regenerate
+                            </button>
+                        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <!-- Tab: Img2Img -->
+        <div class="tab-content" id="tab-img2img">
+            <div class="page-header">
+                <div class="page-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                </div>
+                <div class="page-title">
+                    <h1>Img2Img</h1>
+                    <p>Chuyển đổi ảnh sang style khác bằng AI</p>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="form-section">
+                    <!-- Upload Area -->
+                    <div>
+                        <label class="form-label">Ảnh đầu vào</label>
+                        <div class="upload-area" onclick="document.getElementById('img2imgUpload').click()">
+                            <input type="file" id="img2imgUpload" accept="image/*" style="display: none;" onchange="previewImg2Img(this)">
+                            <div id="img2imgPreview">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <p style="font-weight: 500; color: #d1d5db;">Kéo thả ảnh vào đây</p>
+                                <p style="font-size: 12px;">hoặc click để chọn file (PNG, JPG, WEBP)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Select -->
+                    <div>
+                        <label class="form-label">Model</label>
+                        <div class="model-wrapper">
+                            <div class="model-select" onclick="toggleImg2ImgDropdown(event)">
+                                <div class="model-info">
+                                    <h3 id="img2imgSelectedModel">Stable Diffusion XL</h3>
+                                    <p id="img2imgSelectedDesc">Chất lượng cao, tốc độ tốt</p>
+                                </div>
+                    
+                                <span class="dropdown-arrow">
+                                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="6 9 12 15 18 9"/>
+                                    </svg>
+                                </span>
+                            </div>
+                    
+                            <div class="model-dropdown" id="img2imgDropdown">
+                                <div class="model-option"
+                                     onclick="selectImg2ImgModel('Aziibpixelmix','Pixel model', event)">
+                                    <h4>Aziibpixelmix</h4>
+                                    <p>Pixel art</p>
+                                </div>
+                    
+                                <div class="model-option"
+                                     onclick="selectImg2ImgModel('absoluteRealisticVision','Ảnh chân thực', event)">
+                                    <h4>absolute Realistic Vision</h4>
+                                    <p>Ảnh chân thực</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prompt -->
+                    <div>
+                        <label class="form-label">Prompt</label>
+                        <textarea class="prompt-textarea" id="img2imgPrompt" placeholder="Mô tả style bạn muốn chuyển sang..."></textarea>
+                    </div>
+
+                    <!-- Denoising Strength Slider -->
+                    <div>
+                        <div class="setting-label" style="margin-bottom: 12px;">
+                            <label for="img2imgStrengthSlider">Denoising Strength: <span class="setting-value" id="img2imgStrengthValue">0.1</span></label>
+            
+                            <span style="color: #6b7280; font-size: 12px;">(cao = thay đổi nhiều hơn)</span>
+                        </div>
+                        <input type="range" class="slider" id="img2imgStrengthSlider" min="0" max="100" value="10" oninput="updateImg2ImgStrength()">
+                    </div>
+
+                    <!-- Advanced Settings -->
+                    <div class="advanced-settings">
+                        <div class="advanced-header" onclick="this.nextElementSibling.classList.toggle('show')">
+                            <div class="advanced-header-left">
+                                <svg class="icon-sm settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                                Cài đặt nâng cao
+                            </div>
+                            <svg class="icon-sm dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+                        <div class="advanced-content">
+                            <!-- Negative Prompt -->
+                            <div class="setting-group">
+                                <div class="setting-label">
+                                    <span>Negative Prompt</span>
+                                </div>
+                                <textarea class="negative-prompt-textarea" id="img2imgNegativePrompt" placeholder="Những gì bạn không muốn xuất hiện... (VD: blurry, low quality, watermark)"></textarea>
+                            </div>
+                            <div class="setting-group">
+                                <div class="setting-label">
+                                    <label for="img2imgStepsSlider">Số bước (Steps)</label>
+                                    <span class="setting-value" id="img2imgStepsValue">30</span>
+                                </div>
+                                <input type="range" class="slider" id="img2imgStepsSlider" min="10" max="100" value="30" oninput="updateImg2ImgSlider('steps')">
+                            </div>
+                            <div class="setting-group">
+                                <div class="setting-label">
+                                    <label for="img2imgCfgSlider">CFG Scale</label>
+                                    <span class="setting-value" id="img2imgCfgValue">7</span>
+                                </div>
+                                <input type="range" class="slider" id="img2imgCfgSlider" min="1" max="20" value="7" oninput="updateImg2ImgSlider('cfg')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button class="generate-btn" onclick="generateImg2Img()">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        Chuyển đổi ảnh
+                    </button>
+                </div>
+
+                <div class="result-section">
+                    <h2>Kết quả</h2>
+                    <div class="result-area" id="img2imgResultArea">
+                        <div class="placeholder" id="img2imgPlaceholder">
+                            <div class="result-icon">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                                </svg>
+                            </div>
+                            <div class="result-text">
+                                <h3>Kết quả sẽ hiện ở đây</h3>
+                                <p>Nhập prompt và nhấn Generate</p>
+                            </div>
+                        </div>
+                        <div class="loading" id="img2imgLoading">
+                            <div class="spinner"></div>
+                            <p>Đang tạo ảnh...</p>
+                        </div>
+                        <img class="generated-image" id="img2imgGeneratedImage" alt="Generated Image"/>
+                    </div>
+                    <div class="image-actions" id="img2imgActions">
+                        <button class="action-btn" onclick="downloadImg2Img()">
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Tải xuống
+                        </button>
+                        <button class="action-btn" onclick="regenerateImg2Img()">
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"/>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                            </svg>
+                            Tạo lại
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div class="tab-content" id="tab-history">
+            <div class="page-header">
+                <div class="page-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12,6 12,12 16,14"/>
+                    </svg>
+                </div>
+                <div class="page-title">
+                    <h1>Lịch sử tạo</h1>
+                    <p id="historyCount">0 tác phẩm đã tạo</p>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="history-toolbar">
+                <div class="search-box">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" placeholder="Tìm kiếm prompt..." id="historySearch" oninput="filterHistory()">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all" onclick="setHistoryFilter('all')">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                        </svg>
+                        Tất cả
+                    </button>
+                    <button class="filter-btn" data-filter="image" onclick="setHistoryFilter('image')">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21,15 16,10 5,21"/>
+                        </svg>
+                        Ảnh
+                    </button>
+                    <button class="filter-btn" data-filter="video" onclick="setHistoryFilter('video')">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="23 7 16 12 23 17 23 7"/>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                        </svg>
+                        Video
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Grid - Hidden by default, shown when there are items -->
+            <div class="history-grid" id="historyGrid" style="display: none;"></div>
+
+            <!-- Empty State - Shown by default -->
+            <div class="empty-state" id="emptyHistory">
+                <div class="result-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12,6 12,12 16,14"/>
+                    </svg>
+                </div>
+                <div class="result-text">
+                    <h3>Chưa có lịch sử</h3>
+                    <p>Hãy tạo ảnh hoặc video đầu tiên!</p>
+                </div>
+                <button class="generate-btn" style="width: auto; padding: 12px 32px; margin-top: 8px;" onclick="switchTab('create-image')">
+                    Tạo ngay
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+
+<!-- PROMPT MODAL -->
+<div id="promptModal" class="prompt-modal">
+
+    <div class="prompt-modal-content">
+
+        <div class="prompt-modal-header">
+
+            <h2>Promt</h2>
+
+            <button class="close-btn"
+                onclick="closeModal()">
+                ×
+            </button>
+
+        </div>
+
+        <div id="promptText"
+            class="prompt-modal-text">
+        </div>
+
+    </div>
+
+</div>
+</html>
